@@ -1,83 +1,652 @@
-# Data-plug
-Affordable airtime and data for Nigerian 
-DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#10213b">
-<title>DataPlug — Stay connected. Spend less.</title>
-<style>
-:root{--navy:#10213b;--green:#18a66a;--mint:#eaf8f1;--ink:#172235;--muted:#687487;--line:#e7ebf0;--bg:#f6f8fb}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-header{background:var(--navy);color:#fff;padding:17px 20px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:2}
-.brand{font-weight:850;font-size:22px;letter-spacing:-.7px;display:flex;align-items:center;gap:9px}.logo{background:var(--green);width:34px;height:34px;border-radius:10px;display:grid;place-items:center}
-header small{color:#cbd5e1;font-size:11px}.hero{background:var(--navy);color:#fff;padding:36px 22px 45px;border-radius:0 0 26px 26px}
-.hero .tag{color:#80e0b2;font-size:12px;font-weight:750;letter-spacing:1px;text-transform:uppercase}
-h1{font-size:clamp(30px,8vw,43px);line-height:1.08;letter-spacing:-1.5px;margin:12px 0}
-.hero p{color:#d2dbea;line-height:1.55;margin:0;max-width:440px}
-.wrap{max-width:760px;margin:auto}.content{padding:22px 17px 48px}.section-title{font-size:19px;margin:8px 0 14px}
-.services{display:grid;grid-template-columns:1fr 1fr;gap:12px}.service{background:#fff;border:1px solid var(--line);border-radius:16px;padding:17px;text-align:left;cursor:pointer;color:var(--ink);font:inherit;box-shadow:0 3px 12px #14213b08}
-.service:active{transform:scale(.985)}.service .emoji{font-size:25px}.service strong{display:block;margin:9px 0 3px}.service span:last-child{font-size:12px;color:var(--muted)}
-.panel{background:#fff;border:1px solid var(--line);border-radius:18px;padding:19px;margin-top:20px}
-label{display:block;font-size:13px;font-weight:700;margin:15px 0 7px}
-input,select{width:100%;padding:13px 12px;border:1px solid #d8dee8;border-radius:11px;background:#fff;color:var(--ink);font:inherit;font-size:15px}
-input:focus,select:focus{outline:2px solid #9be1bf;border-color:var(--green)}
-button.primary{border:0;border-radius:12px;background:var(--green);color:#fff;font-weight:750;font-size:15px;padding:14px 17px;width:100%;margin-top:17px;cursor:pointer}
-button.secondary{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 13px;font-weight:650;cursor:pointer}
-.note{font-size:12px;color:var(--muted);line-height:1.5;margin:12px 0 0}
-.hidden{display:none}.bundle-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:8px}
-.bundle{border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;text-align:left;cursor:pointer}
-.bundle.selected{border:2px solid var(--green);background:var(--mint);padding:11px}
-.bundle b{display:block}.bundle small{color:var(--muted)}
-.status{padding:13px;border-radius:11px;background:#fff7e6;color:#815400;font-size:13px;line-height:1.5;margin-top:14px}
-.trust{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:18px}
-.trust div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 8px;text-align:center;font-size:11px;color:var(--muted)}
-.trust b{display:block;color:var(--ink);font-size:12px;margin-bottom:3px}
-footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
-.toast{position:fixed;left:16px;right:16px;bottom:18px;background:var(--navy);color:white;padding:15px;border-radius:12px;box-shadow:0 8px 30px #0003;display:none;z-index:5}
-@media(min-width:600px){.content{padding-left:24px;padding-right:24px}.services{grid-template-columns:repeat(4,1fr)}}
-</style>
-</head>
-<body>
-<header><div class="brand"><span class="logo">⚡</span>DataPlug</div><small>DEMO WEBSITE</small></header>
-<div class="hero"><div class="wrap"><div class="tag">Affordable connectivity</div><h1>Stay connected.<br>Spend less.</h1><p>Simple access to airtime and mobile data. DataPlug is building a better way to stay connected across Nigeria.</p></div></div>
-<main class="wrap content">
-<h2 class="section-title">What would you like to do?</h2>
-<div class="services">
-<button class="service" onclick="showForm('data')"><span class="emoji">📶</span><strong>Buy data</strong><span>Choose a network and bundle</span></button>
-<button class="service" onclick="showForm('airtime')"><span class="emoji">📱</span><strong>Buy airtime</strong><span>Top up a phone number</span></button>
-<button class="service" onclick="toast('Transaction history will be available when customer accounts are added.')"><span class="emoji">🧾</span><strong>Transactions</strong><span>View your purchases</span></button>
-<button class="service" onclick="toast('Customer support details will be added before launch.')"><span class="emoji">💬</span><strong>Support</strong><span>We are here to help</span></button>
-</div>
-<section class="panel hidden" id="purchase">
-<div style="display:flex;justify-content:space-between;align-items:center"><h2 class="section-title" id="formTitle" style="margin:0">Buy data</h2><button class="secondary" onclick="closeForm()">Close</button></div>
-<label for="network">Mobile network</label>
-<select id="network"><option value="">Choose network</option><option>MTN</option><option>Airtel</option><option>Glo</option><option>9mobile</option></select>
-<label for="phone">Phone number</label>
-<input id="phone" inputmode="numeric" maxlength="11" placeholder="e.g. 08012345678">
-<div id="bundleArea"><label>Choose a data bundle</label><div class="bundle-grid" id="bundles"></div></div>
-<div id="amountArea" class="hidden"><label for="amount">Airtime amount (₦)</label><input id="amount" type="number" min="50" placeholder="e.g. 500"></div>
-<button class="primary" onclick="previewOrder()">Continue</button>
-<p class="note">Demo only: no payment will be collected and no airtime or data will be delivered.</p>
-<div id="result" class="hidden"></div>
-</section>
-<div class="trust"><div>🔒<b>Security first</b>Secure systems planned</div><div>🇳🇬<b>Made for Nigeria</b>Local connectivity</div><div>💬<b>Customer care</b>Support-focused</div></div>
-<footer>© 2026 DataPlug. A growing Nigerian connectivity brand.<br>Demo website — not yet accepting payments.</footer>
-</main>
-<div class="toast" id="toast"></div>
-<script>
-let mode='data',selectedBundle=null;
-const bundles=[['500MB','₦150'],['1GB','₦300'],['2GB','₦600'],['5GB','₦1,500']];
-function showForm(type){mode=type;selectedBundle=null;document.getElementById('purchase').classList.remove('hidden');document.getElementById('formTitle').textContent=type==='data'?'Buy data':'Buy airtime';document.getElementById('bundleArea').classList.toggle('hidden',type!=='data');document.getElementById('amountArea').classList.toggle('hidden',type!=='airtime');document.getElementById('result').classList.add('hidden');document.getElementById('phone').value='';document.getElementById('network').value='';document.getElementById('purchase').scrollIntoView({behavior:'smooth'});}
-function closeForm(){document.getElementById('purchase').classList.add('hidden')}
-function renderBundles(){document.getElementById('bundles').innerHTML=bundles.map((b,i)=>`<button class="bundle" onclick="chooseBundle(${i})" id="bundle${i}"><b>${b[0]}</b><small>${b[1]} · sample price</small></button>`).join('')}
-function chooseBundle(i){selectedBundle=i;bundles.forEach((b,j)=>document.getElementById('bundle'+j).classList.toggle('selected',j===i))}
-function previewOrder(){const network=document.getElementById('network').value,phone=document.getElementById('phone').value.trim();if(!network){toast('Please choose a network.');return}if(!/^0[789][01]\d{8}$/.test(phone)){toast('Enter a valid 11-digit Nigerian phone number.');return}let detail;if(mode==='data'){if(selectedBundle===null){toast('Please choose a data bundle.');return}detail=bundles[selectedBundle][0]+' for '+bundles[selectedBundle][1]}else{const amount=Number(document.getElementById('amount').value);if(!Number.isFinite(amount)||amount<50){toast('Enter an airtime amount of at least ₦50.');return}detail='₦'+amount+' airtime'}const result=document.getElementById('result');result.classList.remove('hidden');result.innerHTML=`<div class="status"><b>Demo order preview</b><br>${network} · ${phone}<br>${detail}<br><br>This is only a preview. No payment was made and no service was delivered.</div>`;result.scrollIntoView({behavior:'smooth',block:'nearest'})}
-function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',3000)}
-renderBundles();
-</script>
-  const SUPABASE_URL = 'https://lessjuamysbhhtgmdqpk.supabase.co';
+<title>DataPlug — Cheap Data & Airtime</title><style>
+:root {
+--navy:#10213b;
+--green:#18a66a;
+--mint:#eaf8f1;
+--ink:#172235;
+--muted:#687487;
+--line:#e7ebf0;
+--bg:#f6f8fb;
+}
 
-const SUPABASE_KEY = 'sb_publishable_OfuZnKJB7gb7y-vah99Vww_kgb041pi';
+* {box-sizing:border-box}
+
+body {
+margin:0;
+font-family:system-ui,Arial,sans-serif;
+background:var(--bg);
+color:var(--ink);
+}
+
+header {
+background:var(--navy);
+color:white;
+padding:17px 20px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+position:sticky;
+top:0;
+z-index:2;
+}
+
+.brand {
+font-weight:850;
+font-size:23px;
+}
+
+.logo {
+background:var(--green);
+padding:8px;
+border-radius:9px;
+}
+
+header small {color:#cbd5e1}
+
+.hero {
+background:var(--navy);
+color:white;
+padding:38px 22px;
+border-radius:0 0 25px 25px;
+}
+
+.hero .tag {
+color:#80e0b2;
+font-weight:bold;
+font-size:12px;
+}
+
+h1 {
+font-size:38px;
+line-height:1.1;
+}
+
+.hero p {color:#d2dbea}
+
+.wrap {
+max-width:760px;
+margin:auto;
+}
+
+.content {padding:22px 17px 45px}
+
+.section-title {font-size:19px}
+
+.services {
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:12px;
+}
+
+.service {
+background:white;
+border:1px solid var(--line);
+border-radius:15px;
+padding:17px;
+text-align:left;
+cursor:pointer;
+color:var(--ink);
+font:inherit;
+}
+
+.service strong {
+display:block;
+margin:9px 0;
+}
+
+.panel {
+background:white;
+border:1px solid var(--line);
+border-radius:17px;
+padding:18px;
+margin-top:20px;
+}
+
+label {
+display:block;
+font-weight:bold;
+font-size:13px;
+margin:15px 0 7px;
+}
+
+input,select {
+width:100%;
+padding:13px;
+border:1px solid #d8dee8;
+border-radius:10px;
+font-size:15px;
+background:white;
+}
+
+button.primary {
+width:100%;
+padding:14px;
+border:0;
+border-radius:11px;
+background:var(--green);
+color:white;
+font-weight:bold;
+font-size:15px;
+margin-top:17px;
+cursor:pointer;
+}
+
+button.secondary {
+padding:9px 13px;
+border:1px solid var(--line);
+border-radius:9px;
+background:white;
+}
+
+.bundle-grid {
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin-top:10px;
+}
+
+.bundle {
+background:white;
+border:1px solid var(--line);
+border-radius:11px;
+padding:13px;
+text-align:left;
+cursor:pointer;
+}
+
+.bundle.selected {
+border:2px solid var(--green);
+background:var(--mint);
+}
+
+.bundle b {
+display:block;
+font-size:15px;
+}
+
+.bundle small {
+display:block;
+color:var(--muted);
+margin-top:5px;
+}
+
+.hidden {display:none}
+
+.status {
+padding:14px;
+border-radius:10px;
+background:var(--mint);
+margin-top:15px;
+font-size:13px;
+line-height:1.7;
+}
+
+.note {
+font-size:12px;
+color:var(--muted);
+line-height:1.5;
+}
+
+.trust {
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:8px;
+margin-top:20px;
+}
+
+.trust div {
+background:white;
+padding:12px 5px;
+text-align:center;
+border-radius:10px;
+font-size:11px;
+}
+
+.trust b {
+display:block;
+margin-top:5px;
+}
+
+footer {
+text-align:center;
+padding:25px;
+font-size:12px;
+color:var(--muted);
+}
+
+.toast {
+position:fixed;
+bottom:20px;
+left:15px;
+right:15px;
+background:var(--navy);
+color:white;
+padding:15px;
+border-radius:10px;
+display:none;
+z-index:5;
+}
+
+@media(min-width:600px) {
+.services {grid-template-columns:repeat(4,1fr)}
+}
+</style></head><body><header>
+<div class="brand">
+<span class="logo">⚡</span> DataPlug
+</div>
+<small>ONLINE DATA STORE</small>
+</header><section class="hero">
+<div class="wrap">
+<div class="tag">AFFORDABLE CONNECTIVITY</div>
+<h1>Stay connected.<br>Spend less.</h1>
+<p>Buy affordable data and airtime across Nigeria with DataPlug.</p>
+</div>
+</section><main class="wrap content"><h2 class="section-title">What would you like to do?</h2><div class="services"><button class="service" onclick="showForm('data')">
+📶
+<strong>Buy Data</strong>
+Choose your data bundle
+</button><button class="service" onclick="showForm('airtime')">
+📱
+<strong>Buy Airtime</strong>
+Recharge your phone
+</button><button class="service" onclick="toast('Transaction history coming soon.')">
+🧾
+<strong>Transactions</strong>
+View purchases
+</button><button class="service" onclick="toast('Customer support coming soon.')">
+💬
+<strong>Support</strong>
+Contact us
+</button></div><section class="panel hidden" id="purchase"><div style="display:flex;justify-content:space-between;align-items:center">
+<h2 id="formTitle">Buy Data</h2>
+<button class="secondary" onclick="closeForm()">Close</button>
+</div><label for="network">Mobile Network</label>
+
+<select id="network" onchange="loadPlans()">
+<option value="">Choose network</option>
+<option value="MTN">MTN</option>
+<option value="AIRTEL">Airtel</option>
+<option value="GLO">Glo</option>
+<option value="9MOBILE">9mobile</option>
+</select><label for="phone">Phone Number</label>
+
+<input
+id="phone"
+type="tel"
+inputmode="numeric"
+maxlength="11"
+placeholder="08012345678"
+
+«»
+
+<div id="bundleArea"><label>Available Data Plans</label>
+
+<div id="loading" class="note">
+Choose a network to load available plans.
+</div><div id="bundles" class="bundle-grid"></div></div><div id="amountArea" class="hidden"><label for="amount">Airtime Amount (₦)</label>
+
+<input
+id="amount"
+type="number"
+min="50"
+placeholder="500"
+
+«»
+
+</div><button class="primary" onclick="previewOrder()">
+Continue
+</button><div id="result"></div><p class="note">
+DataPlug displays available supplier plans with an additional ₦20 selling margin.
+Payments and automatic delivery have not yet been activated.
+</p></section><div class="trust">
+<div>🔒<b>Security First</b></div>
+<div>🇳🇬<b>Made for Nigeria</b></div>
+<div>⚡<b>Fast Service</b></div>
+</div><footer>
+© 2026 DataPlug. All rights reserved.
+<br>Affordable Airtime and Data.
+</footer></main><div class="toast" id="toast"></div><script type="module">
+
+import { createClient } from
+'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+// SUPABASE CONNECTION
+
+const SUPABASE_URL =
+'https://lessjuamysbhhtgmdqpk.supabase.co';
+
+const SUPABASE_KEY =
+'sb_publishable_OfuZnKJB7gb7y-vah99Vww_kgb041pi';
+
+const supabase = createClient(
+SUPABASE_URL,
+SUPABASE_KEY
+);
+
+// BUSINESS SETTINGS
+
+const PROFIT = 20;
+const EDGE_FUNCTION = 'mele-vtu';
+
+let mode = 'data';
+let selectedPlan = null;
+
+// ELEMENTS
+
+const network = document.getElementById('network');
+const bundles = document.getElementById('bundles');
+const loading = document.getElementById('loading');
+
+// NOTIFICATION
+
+function toast(message) {
+
+const el = document.getElementById('toast');
+
+el.textContent = message;
+el.style.display = 'block';
+
+clearTimeout(window.toastTimer);
+
+window.toastTimer = setTimeout(() => {
+el.style.display = 'none';
+}, 3500);
+
+}
+
+// DISPLAY FORM
+
+window.showForm = function(type) {
+
+mode = type;
+selectedPlan = null;
+
+document.getElementById('purchase')
+.classList.remove('hidden');
+
+document.getElementById('formTitle').textContent =
+type === 'data' ? 'Buy Data' : 'Buy Airtime';
+
+document.getElementById('bundleArea')
+.classList.toggle('hidden', type !== 'data');
+
+document.getElementById('amountArea')
+.classList.toggle('hidden', type !== 'airtime');
+
+document.getElementById('phone').value = '';
+document.getElementById('amount').value = '';
+document.getElementById('result').innerHTML = '';
+
+network.value = '';
+bundles.innerHTML = '';
+
+loading.textContent =
+'Choose a network to load available plans.';
+
+document.getElementById('purchase')
+.scrollIntoView({behavior:'smooth'});
+
+};
+
+// CLOSE FORM
+
+window.closeForm = function() {
+
+document.getElementById('purchase')
+.classList.add('hidden');
+
+};
+
+// PRICE CALCULATION
+
+function getSellingPrice(plan) {
+
+return Number(plan.price) + PROFIT;
+
+}
+
+// ESCAPE TEXT
+
+function escapeHTML(value) {
+
+return String(value).replace(/[&<>"']/g, char => ({
+'&':'&amp;',
+'<':'&lt;',
+'>':'&gt;',
+'"':'&quot;',
+"'":'&#39;'
+}[char]));
+
+}
+
+// LOAD LIVE DATA PLANS
+
+window.loadPlans = async function() {
+
+const selectedNetwork = network.value;
+
+selectedPlan = null;
+bundles.innerHTML = '';
+
+if(!selectedNetwork) {
+
+loading.textContent = 'Choose a network.';
+return;
+
+}
+
+loading.textContent = 'Loading available data plans...';
+
+try {
+
+const {data, error} = await supabase.functions.invoke(
+EDGE_FUNCTION,
+{
+method:'GET'
+}
+);
+
+if(error) throw error;
+
+if(data?.status === false) {
+throw new Error(data.message || 'Unable to retrieve plans.');
+}
+
+// EXACT RESPONSE STRUCTURE FROM MELE DATA
+
+const plans = data?.data?.plans;
+
+if(!Array.isArray(plans)) {
+throw new Error('Invalid data plans response.');
+}
+
+const selected = plans.filter(plan => {
+
+const planNetwork = String(plan.network || '')
+.toUpperCase()
+.replace(/[\s_-]/g,'');
+
+const wanted = selectedNetwork
+.toUpperCase()
+.replace(/[\s_-]/g,'');
+
+return planNetwork === wanted;
+
+});
+
+if(selected.length === 0) {
+
+loading.textContent =
+'No plans available for this network.';
+
+return;
+
+}
+
+loading.textContent =
+selected.length + ' data plans available.';
+
+selected.forEach(plan => {
+
+const sellingPrice = getSellingPrice(plan);
+
+const button = document.createElement('button');
+
+button.className = 'bundle';
+
+button.innerHTML = `
+<b>${escapeHTML(plan.plan_name || plan.data_size)}</b>
+
+<small>
+${escapeHTML(plan.validity || '')}
+</small>
+
+<small>
+₦${sellingPrice.toLocaleString('en-NG')}
+</small>
+`;
+
+button.onclick = () => {
+
+selectedPlan = plan;
+
+document.querySelectorAll('.bundle')
+.forEach(item => item.classList.remove('selected'));
+
+button.classList.add('selected');
+
+};
+
+bundles.appendChild(button);
+
+});
+
+} catch(error) {
+
+console.error('DataPlug error:', error);
+
+loading.textContent =
+'Unable to load plans. Please try again.';
+
+toast(error.message || 'Connection failed.');
+
+}
+
+};
+
+// ORDER PREVIEW
+
+window.previewOrder = function() {
+
+const phone = document.getElementById('phone')
+.value.trim();
+
+const selectedNetwork = network.value;
+
+if(!selectedNetwork) {
+
+toast('Please choose a network.');
+return;
+
+}
+
+if(!/^0[789][01]\d{8}$/.test(phone)) {
+
+toast('Enter a valid 11-digit Nigerian phone number.');
+return;
+
+}
+
+let detail = '';
+
+let supplierPrice = 0;
+let sellingPrice = 0;
+let profit = 0;
+
+if(mode === 'data') {
+
+if(!selectedPlan) {
+
+toast('Please choose a data plan.');
+return;
+
+}
+
+supplierPrice = Number(selectedPlan.price);
+
+sellingPrice = getSellingPrice(selectedPlan);
+
+profit = PROFIT;
+
+detail = `
+Plan: ${escapeHTML(selectedPlan.plan_name)}
+<br>
+Validity: ${escapeHTML(selectedPlan.validity)}
+<br>
+Supplier price: ₦${supplierPrice.toLocaleString('en-NG')}
+<br>
+Your price: ₦${sellingPrice.toLocaleString('en-NG')}
+<br>
+Your profit: ₦${profit}
+`;
+
+} else {
+
+const amount = Number(
+document.getElementById('amount').value
+);
+
+if(!Number.isFinite(amount) || amount < 50) {
+
+toast('Enter an airtime amount of at least ₦50.');
+return;
+
+}
+
+detail = `
+Airtime amount: ₦${amount.toLocaleString('en-NG')}
+<br>
+Payment and delivery are not activated.
+`;
+
+}
+
+document.getElementById('result').innerHTML = `
+
+<div class="status">
+
+<b>DataPlug Order Preview</b>
+
+<br><br>
+
+Network: ${escapeHTML(selectedNetwork)}
+
+<br>
+
+Phone: ${escapeHTML(phone)}
+
+<br><br>
+
+${detail}
+
+<br><br>
+
+<b>This is only an order preview.</b>
+
+<br>
+
+No payment has been collected and no data has been delivered.
+
+</div>
+
+`;
+
+};
+
+</script></body>
   </html>
