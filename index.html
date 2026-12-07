@@ -77,19 +77,7 @@ function previewOrder(){const network=document.getElementById('network').value,p
 function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.style.display='none',3000)}
 renderBundles();
 </script>
-  <script type="module">
-import { createClient } from
-'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+  const SUPABASE_URL = 'https://lessjuamysbhhtgmdqpk.supabase.co';
 
-const SUPABASE_URL = 'YOUR_PROJECT_URL';
-const SUPABASE_KEY = 'YOUR_PUBLISHABLE_KEY';
-
-window.dataplugDB = createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-
-console.log('DataPlug database connected!');
-  </script>
-</body>
+const SUPABASE_KEY = 'sb_publishable_OfuZnKJB7gb7y-vah99Vww_kgb041pi';
   </html>
