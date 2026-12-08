@@ -1,652 +1,159 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#10213b">
-<title>DataPlug — Cheap Data & Airtime</title><style>
-:root {
---navy:#10213b;
---green:#18a66a;
---mint:#eaf8f1;
---ink:#172235;
---muted:#687487;
---line:#e7ebf0;
---bg:#f6f8fb;
-}
+<title>DataPlug — Data, Airtime & Wallet</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--navy:#10213b;--green:#18a66a;--mint:#eaf8f1;--ink:#172235;--muted:#687487;--line:#e7ebf0;--bg:#f6f8fb}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:5}
+.brand{font-size:22px;font-weight:850}.logo{background:var(--green);padding:7px;border-radius:9px}header small{color:#cbd5e1}
+.wrap{max-width:850px;margin:auto}.hero{background:var(--navy);color:white;padding:28px 20px 32px;border-radius:0 0 24px 24px}.tag{color:#80e0b2;font-size:12px;font-weight:bold}h1{font-size:34px;line-height:1.12;margin:10px 0}.hero p{color:#d2dbea}
+.content{padding:18px 15px 45px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:16px}.tile{cursor:pointer;text-align:left;color:var(--ink);font:inherit}.tile b{display:block;margin:7px 0}.panel{margin-top:16px}.hidden{display:none!important}
+label{display:block;font-weight:700;font-size:13px;margin:13px 0 6px}input,select,textarea{width:100%;padding:12px;border:1px solid #d8dee8;border-radius:10px;font-size:15px;background:#fff;color:var(--ink)}
+button{cursor:pointer;font:inherit}.primary{width:100%;padding:13px;border:0;border-radius:10px;background:var(--green);color:#fff;font-weight:750;margin-top:14px}.secondary{padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff}.danger{background:#fff1f1;color:#a22;border:1px solid #f0caca}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.muted,.note{color:var(--muted);font-size:12px;line-height:1.5}.balance{background:var(--navy);color:#fff;border-radius:14px;padding:18px;margin:12px 0}.balance strong{font-size:27px;display:block;margin-top:5px}.nav{display:flex;gap:8px;overflow:auto;margin:14px 0}.nav button{white-space:nowrap;padding:9px 12px;border:1px solid var(--line);border-radius:20px;background:#fff}.nav button.active{background:var(--navy);color:#fff}
+.bundle-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}.bundle{border:1px solid var(--line);border-radius:11px;padding:12px;background:#fff;text-align:left}.bundle.selected{border:2px solid var(--green);background:var(--mint)}.bundle b,.bundle small{display:block}.bundle small{font-size:11px;color:var(--muted);margin-top:4px}
+.status{padding:13px;border-radius:10px;background:var(--mint);margin-top:12px;font-size:13px;line-height:1.7;overflow-wrap:anywhere}.item{padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}.item:last-child{border:0}.badge{font-size:11px;padding:4px 8px;border-radius:20px;background:#eef2f7}.toast{position:fixed;bottom:18px;left:14px;right:14px;background:var(--navy);color:white;padding:13px;border-radius:10px;display:none;z-index:10}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(4,1fr)}.bundle-grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand"><span class="logo">⚡</span> DataPlug</div><small>ONLINE DATA STORE</small></header>
+<section class="hero"><div class="wrap"><div class="tag">AFFORDABLE CONNECTIVITY</div><h1>Stay connected.<br>Spend less.</h1><p>Data, airtime and account services in one place.</p></div></section>
+<main class="wrap content">
+<section id="authPanel" class="panel">
+<h2>Welcome to DataPlug</h2>
+<p class="note">Sign in with your Nigerian phone number. Supabase sends a verification code; the code is required to protect your account.</p>
+<label for="authPhone">Phone number</label><input id="authPhone" type="tel" inputmode="tel" placeholder="+2348012345678">
+<div id="otpArea" class="hidden"><label for="otp">Verification code</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" placeholder="Enter SMS code"></div>
+<button class="primary" id="authButton" onclick="sendOrVerifyOtp()">Send verification code</button>
+<p class="note">Phone OTP authentication must be enabled in your Supabase project. Do not use a PIN-only login or store PINs in browser storage.</p>
+</section>
 
-* {box-sizing:border-box}
-
-body {
-margin:0;
-font-family:system-ui,Arial,sans-serif;
-background:var(--bg);
-color:var(--ink);
-}
-
-header {
-background:var(--navy);
-color:white;
-padding:17px 20px;
-display:flex;
-justify-content:space-between;
-align-items:center;
-position:sticky;
-top:0;
-z-index:2;
-}
-
-.brand {
-font-weight:850;
-font-size:23px;
-}
-
-.logo {
-background:var(--green);
-padding:8px;
-border-radius:9px;
-}
-
-header small {color:#cbd5e1}
-
-.hero {
-background:var(--navy);
-color:white;
-padding:38px 22px;
-border-radius:0 0 25px 25px;
-}
-
-.hero .tag {
-color:#80e0b2;
-font-weight:bold;
-font-size:12px;
-}
-
-h1 {
-font-size:38px;
-line-height:1.1;
-}
-
-.hero p {color:#d2dbea}
-
-.wrap {
-max-width:760px;
-margin:auto;
-}
-
-.content {padding:22px 17px 45px}
-
-.section-title {font-size:19px}
-
-.services {
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:12px;
-}
-
-.service {
-background:white;
-border:1px solid var(--line);
-border-radius:15px;
-padding:17px;
-text-align:left;
-cursor:pointer;
-color:var(--ink);
-font:inherit;
-}
-
-.service strong {
-display:block;
-margin:9px 0;
-}
-
-.panel {
-background:white;
-border:1px solid var(--line);
-border-radius:17px;
-padding:18px;
-margin-top:20px;
-}
-
-label {
-display:block;
-font-weight:bold;
-font-size:13px;
-margin:15px 0 7px;
-}
-
-input,select {
-width:100%;
-padding:13px;
-border:1px solid #d8dee8;
-border-radius:10px;
-font-size:15px;
-background:white;
-}
-
-button.primary {
-width:100%;
-padding:14px;
-border:0;
-border-radius:11px;
-background:var(--green);
-color:white;
-font-weight:bold;
-font-size:15px;
-margin-top:17px;
-cursor:pointer;
-}
-
-button.secondary {
-padding:9px 13px;
-border:1px solid var(--line);
-border-radius:9px;
-background:white;
-}
-
-.bundle-grid {
-display:grid;
-grid-template-columns:1fr 1fr;
-gap:10px;
-margin-top:10px;
-}
-
-.bundle {
-background:white;
-border:1px solid var(--line);
-border-radius:11px;
-padding:13px;
-text-align:left;
-cursor:pointer;
-}
-
-.bundle.selected {
-border:2px solid var(--green);
-background:var(--mint);
-}
-
-.bundle b {
-display:block;
-font-size:15px;
-}
-
-.bundle small {
-display:block;
-color:var(--muted);
-margin-top:5px;
-}
-
-.hidden {display:none}
-
-.status {
-padding:14px;
-border-radius:10px;
-background:var(--mint);
-margin-top:15px;
-font-size:13px;
-line-height:1.7;
-}
-
-.note {
-font-size:12px;
-color:var(--muted);
-line-height:1.5;
-}
-
-.trust {
-display:grid;
-grid-template-columns:repeat(3,1fr);
-gap:8px;
-margin-top:20px;
-}
-
-.trust div {
-background:white;
-padding:12px 5px;
-text-align:center;
-border-radius:10px;
-font-size:11px;
-}
-
-.trust b {
-display:block;
-margin-top:5px;
-}
-
-footer {
-text-align:center;
-padding:25px;
-font-size:12px;
-color:var(--muted);
-}
-
-.toast {
-position:fixed;
-bottom:20px;
-left:15px;
-right:15px;
-background:var(--navy);
-color:white;
-padding:15px;
-border-radius:10px;
-display:none;
-z-index:5;
-}
-
-@media(min-width:600px) {
-.services {grid-template-columns:repeat(4,1fr)}
-}
-</style></head><body><header>
-<div class="brand">
-<span class="logo">⚡</span> DataPlug
+<section id="appArea" class="hidden">
+<div class="row"><h2>My Dashboard</h2><button class="secondary" onclick="logout()">Log out</button></div>
+<div class="balance"><span>Wallet balance</span><strong id="walletBalance">₦0.00</strong><small>Wallet funding is not connected yet.</small></div>
+<div class="nav">
+<button class="active" onclick="showTab('home',this)">Home</button>
+<button onclick="showTab('buy',this)">Buy Data/Airtime</button>
+<button onclick="showTab('history',this)">Transactions</button>
+<button onclick="showTab('referral',this)">Referral</button>
+<button onclick="showTab('support',this)">Support</button>
+<button onclick="showTab('profile',this)">Profile</button>
 </div>
-<small>ONLINE DATA STORE</small>
-</header><section class="hero">
-<div class="wrap">
-<div class="tag">AFFORDABLE CONNECTIVITY</div>
-<h1>Stay connected.<br>Spend less.</h1>
-<p>Buy affordable data and airtime across Nigeria with DataPlug.</p>
+<section id="tab-home" class="tab">
+<div class="grid">
+<button class="card tile" onclick="showTabByName('buy')">📶<b>Buy Data</b><span class="muted">Choose a bundle</span></button>
+<button class="card tile" onclick="showTabByName('buy','airtime')">📱<b>Buy Airtime</b><span class="muted">Recharge a line</span></button>
+<button class="card tile" onclick="showTabByName('history')">🧾<b>Transactions</b><span class="muted">View your activity</span></button>
+<button class="card tile" onclick="showTabByName('support')">💬<b>Support</b><span class="muted">Send a message</span></button>
 </div>
-</section><main class="wrap content"><h2 class="section-title">What would you like to do?</h2><div class="services"><button class="service" onclick="showForm('data')">
-📶
-<strong>Buy Data</strong>
-Choose your data bundle
-</button><button class="service" onclick="showForm('airtime')">
-📱
-<strong>Buy Airtime</strong>
-Recharge your phone
-</button><button class="service" onclick="toast('Transaction history coming soon.')">
-🧾
-<strong>Transactions</strong>
-View purchases
-</button><button class="service" onclick="toast('Customer support coming soon.')">
-💬
-<strong>Support</strong>
-Contact us
-</button></div><section class="panel hidden" id="purchase"><div style="display:flex;justify-content:space-between;align-items:center">
-<h2 id="formTitle">Buy Data</h2>
-<button class="secondary" onclick="closeForm()">Close</button>
-</div><label for="network">Mobile Network</label>
+<div class="panel"><h3>Account status</h3><p class="note">Your account is authenticated with Supabase. Live purchases and wallet operations remain disabled until the supplier purchase API and payment provider are configured.</p></div>
+</section>
 
-<select id="network" onchange="loadPlans()">
-<option value="">Choose network</option>
-<option value="MTN">MTN</option>
-<option value="AIRTEL">Airtel</option>
-<option value="GLO">Glo</option>
-<option value="9MOBILE">9mobile</option>
-</select><label for="phone">Phone Number</label>
+<section id="tab-buy" class="tab hidden panel">
+<h2>Buy Data or Airtime</h2>
+<label for="buyType">Service</label><select id="buyType" onchange="changeBuyType()"><option value="data">Data</option><option value="airtime">Airtime</option></select>
+<label for="network">Mobile network</label><select id="network" onchange="loadPlans()"><option value="">Choose network</option><option>MTN</option><option value="AIRTEL">Airtel</option><option>GLO</option><option value="9MOBILE">9mobile</option></select>
+<label for="phone">Beneficiary phone number</label><input id="phone" type="tel" inputmode="numeric" maxlength="11" placeholder="08012345678">
+<div id="bundleArea"><label>Available data plans</label><div id="loading" class="note">Choose a network to load plans.</div><div id="bundles" class="bundle-grid"></div></div>
+<div id="airtimeArea" class="hidden"><label for="airtimeAmount">Airtime amount (₦)</label><input id="airtimeAmount" type="number" min="50" placeholder="500"></div>
+<button class="primary" onclick="previewOrder()">Review order</button><div id="orderResult"></div>
+<p class="note">DataPlug adds ₦20 to the supplier price. This is a preview only: no payment or delivery is performed by this page.</p>
+</section>
 
-<input
-id="phone"
-type="tel"
-inputmode="numeric"
-maxlength="11"
-placeholder="08012345678"
-
-«»
-
-<div id="bundleArea"><label>Available Data Plans</label>
-
-<div id="loading" class="note">
-Choose a network to load available plans.
-</div><div id="bundles" class="bundle-grid"></div></div><div id="amountArea" class="hidden"><label for="amount">Airtime Amount (₦)</label>
-
-<input
-id="amount"
-type="number"
-min="50"
-placeholder="500"
-
-«»
-
-</div><button class="primary" onclick="previewOrder()">
-Continue
-</button><div id="result"></div><p class="note">
-DataPlug displays available supplier plans with an additional ₦20 selling margin.
-Payments and automatic delivery have not yet been activated.
-</p></section><div class="trust">
-<div>🔒<b>Security First</b></div>
-<div>🇳🇬<b>Made for Nigeria</b></div>
-<div>⚡<b>Fast Service</b></div>
-</div><footer>
-© 2026 DataPlug. All rights reserved.
-<br>Affordable Airtime and Data.
-</footer></main><div class="toast" id="toast"></div><script type="module">
-
-import { createClient } from
-'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-
-// SUPABASE CONNECTION
-
-const SUPABASE_URL =
-'https://lessjuamysbhhtgmdqpk.supabase.co';
-
-const SUPABASE_KEY =
-'sb_publishable_OfuZnKJB7gb7y-vah99Vww_kgb041pi';
-
-const supabase = createClient(
-SUPABASE_URL,
-SUPABASE_KEY
-);
-
-// BUSINESS SETTINGS
-
-const PROFIT = 20;
-const EDGE_FUNCTION = 'mele-vtu';
-
-let mode = 'data';
-let selectedPlan = null;
-
-// ELEMENTS
-
-const network = document.getElementById('network');
-const bundles = document.getElementById('bundles');
-const loading = document.getElementById('loading');
-
-// NOTIFICATION
-
-function toast(message) {
-
-const el = document.getElementById('toast');
-
-el.textContent = message;
-el.style.display = 'block';
-
-clearTimeout(window.toastTimer);
-
-window.toastTimer = setTimeout(() => {
-el.style.display = 'none';
-}, 3500);
-
+<section id="tab-history" class="tab hidden panel"><h2>Transaction history</h2><div id="historyList" class="note">No transactions are available. Purchase history will appear here after secure purchase processing is connected.</div></section>
+<section id="tab-referral" class="tab hidden panel"><h2>Refer a friend</h2><p class="note">Your referral code will be generated and tracked after the referral database and reward rules are configured.</p><div id="referralCode" class="status">Referral feature is not activated yet.</div></section>
+<section id="tab-support" class="tab hidden panel"><h2>Customer support</h2><label for="supportSubject">Subject</label><input id="supportSubject" placeholder="How can we help?"><label for="supportMessage">Message</label><textarea id="supportMessage" rows="4" placeholder="Write your message"></textarea><button class="primary" onclick="sendSupport()">Send support request</button><p class="note">This demo form does not send messages until a support Edge Function is configured.</p></section>
+<section id="tab-profile" class="tab hidden panel"><h2>My profile</h2><p id="profilePhone" class="status"></p><p class="note">Change PIN, PIN recovery and profile editing require secure server-side functions. Do not save your PIN in HTML, JavaScript or localStorage.</p></section>
+</section>
+<div class="panel"><h3>DataPlug services</h3><div class="grid"><div>🔒<b>Account security</b></div><div>🇳🇬<b>Made for Nigeria</b></div><div>⚡<b>Fast service</b></div><div>📞<b>Customer care</b></div></div></div>
+<footer>© 2026 DataPlug. All rights reserved.<br>Affordable Airtime and Data.</footer>
+</main>
+<div class="toast" id="toast"></div>
+<script>
+const SUPABASE_URL='https://lessjuamysbhhtgmdqpk.supabase.co';
+const SUPABASE_KEY='sb_publishable_OfuZnKJB7gb7y-vah99Vww_kgb041pi';
+const supabase=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const PROFIT=20, EDGE_FUNCTION='mele-vtu';
+let selectedPlan=null, otpSent=false;
+const $=id=>document.getElementById(id);
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>$('toast').style.display='none',3500)}
+function escapeHTML(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function phoneE164(v){let n=v.replace(/\D/g,'');if(n.startsWith('0'))n='234'+n.slice(1);return n.startsWith('234')?'+'+n:''}
+async function sendOrVerifyOtp(){
+ const phone=phoneE164($('authPhone').value);
+ if(!phone){toast('Enter a valid Nigerian phone number.');return}
+ $('authButton').disabled=true;
+ try{
+  if(!otpSent){
+   const {error}=await supabase.auth.signInWithOtp({phone});
+   if(error)throw error;
+   otpSent=true;$('otpArea').classList.remove('hidden');$('authButton').textContent='Verify and sign in';toast('Verification code sent by SMS.');
+  }else{
+   const token=$('otp').value.trim();
+   if(!token){toast('Enter the SMS verification code.');return}
+   const {error}=await supabase.auth.verifyOtp({phone,token,type:'sms'});
+   if(error)throw error;
+   await refreshSession();
+  }
+ }catch(e){toast(e.message||'Authentication failed.')}finally{$('authButton').disabled=false}
 }
-
-// DISPLAY FORM
-
-window.showForm = function(type) {
-
-mode = type;
-selectedPlan = null;
-
-document.getElementById('purchase')
-.classList.remove('hidden');
-
-document.getElementById('formTitle').textContent =
-type === 'data' ? 'Buy Data' : 'Buy Airtime';
-
-document.getElementById('bundleArea')
-.classList.toggle('hidden', type !== 'data');
-
-document.getElementById('amountArea')
-.classList.toggle('hidden', type !== 'airtime');
-
-document.getElementById('phone').value = '';
-document.getElementById('amount').value = '';
-document.getElementById('result').innerHTML = '';
-
-network.value = '';
-bundles.innerHTML = '';
-
-loading.textContent =
-'Choose a network to load available plans.';
-
-document.getElementById('purchase')
-.scrollIntoView({behavior:'smooth'});
-
-};
-
-// CLOSE FORM
-
-window.closeForm = function() {
-
-document.getElementById('purchase')
-.classList.add('hidden');
-
-};
-
-// PRICE CALCULATION
-
-function getSellingPrice(plan) {
-
-return Number(plan.price) + PROFIT;
-
+async function refreshSession(){
+ const {data:{session}}=await supabase.auth.getSession();
+ $('authPanel').classList.toggle('hidden',!!session);$('appArea').classList.toggle('hidden',!session);
+ if(session){$('profilePhone').textContent='Signed in as '+(session.user.phone||'verified customer');loadHistoryPlaceholder()}
 }
-
-// ESCAPE TEXT
-
-function escapeHTML(value) {
-
-return String(value).replace(/[&<>"']/g, char => ({
-'&':'&amp;',
-'<':'&lt;',
-'>':'&gt;',
-'"':'&quot;',
-"'":'&#39;'
-}[char]));
-
+async function logout(){await supabase.auth.signOut();otpSent=false;$('otpArea').classList.add('hidden');$('authButton').textContent='Send verification code';await refreshSession()}
+function showTab(name,btn){document.querySelectorAll('.tab').forEach(x=>x.classList.add('hidden'));$('tab-'+name).classList.remove('hidden');document.querySelectorAll('.nav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active')}
+function showTabByName(name,type){const buttons=[...document.querySelectorAll('.nav button')];const i={home:0,buy:1,history:2,referral:3,support:4,profile:5}[name];showTab(name,buttons[i]);if(type){$('buyType').value=type;changeBuyType()}}
+function changeBuyType(){const data=$('buyType').value==='data';$('bundleArea').classList.toggle('hidden',!data);$('airtimeArea').classList.toggle('hidden',data);$('orderResult').innerHTML='';selectedPlan=null}
+function getSellingPrice(p){return Number(p.price)+PROFIT}
+async function loadPlans(){
+ const net=$('network').value;selectedPlan=null;$('bundles').innerHTML='';
+ if(!net){$('loading').textContent='Choose a network to load plans.';return}
+ $('loading').textContent='Loading available plans...';
+ try{
+  const {data,error}=await supabase.functions.invoke(EDGE_FUNCTION,{method:'GET'});
+  if(error)throw error;if(data?.status===false)throw new Error(data.message||'Supplier returned an error');
+  const plans=data?.data?.plans;if(!Array.isArray(plans))throw new Error('The Edge Function did not return a plans list.');
+  const wanted=net.toUpperCase().replace(/[\s_-]/g,'');
+  const list=plans.filter(p=>String(p.network||'').toUpperCase().replace(/[\s_-]/g,'')===wanted);
+  if(!list.length){$('loading').textContent='No plans found for this network.';return}
+  $('loading').textContent=list.length+' plans available.';
+  list.forEach(p=>{
+   const b=document.createElement('button');b.className='bundle';
+   b.innerHTML=`<b>${escapeHTML(p.plan_name||p.data_size)}</b><small>${escapeHTML(p.validity||'')}</small><small>Supplier: ₦${Number(p.price).toLocaleString('en-NG')}</small><small><b>Your price: ₦${getSellingPrice(p).toLocaleString('en-NG')}</b></small>`;
+   b.onclick=()=>{selectedPlan=p;document.querySelectorAll('.bundle').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')};
+   $('bundles').appendChild(b);
+  });
+ }catch(e){console.error(e);$('loading').textContent='Unable to load plans. Check your mele-vtu function.';toast(e.message||'Connection failed')}
 }
-
-// LOAD LIVE DATA PLANS
-
-window.loadPlans = async function() {
-
-const selectedNetwork = network.value;
-
-selectedPlan = null;
-bundles.innerHTML = '';
-
-if(!selectedNetwork) {
-
-loading.textContent = 'Choose a network.';
-return;
-
+function previewOrder(){
+ const type=$('buyType').value,net=$('network').value,phone=$('phone').value.trim();
+ if(!net){toast('Choose a network.');return}
+ if(!/^0[789][01]\d{8}$/.test(phone)){toast('Enter a valid 11-digit Nigerian phone number.');return}
+ let details='';
+ if(type==='data'){
+  if(!selectedPlan){toast('Choose a data plan.');return}
+  const price=Number(selectedPlan.price),selling=getSellingPrice(selectedPlan);
+  details=`Plan: ${escapeHTML(selectedPlan.plan_name||selectedPlan.data_size)}<br>Plan code: ${escapeHTML(selectedPlan.plan_code)}<br>Supplier price: ₦${price.toLocaleString('en-NG')}<br>Selling price: ₦${selling.toLocaleString('en-NG')}<br>Gross markup: ₦${PROFIT}`;
+ }else{
+  const amount=Number($('airtimeAmount').value);if(!Number.isFinite(amount)||amount<50){toast('Enter airtime amount of at least ₦50.');return}
+  details=`Airtime value: ₦${amount.toLocaleString('en-NG')}<br>Service fee/markup: Not configured`;
+ }
+ $('orderResult').innerHTML=`<div class="status"><b>Order preview only</b><br>Network: ${escapeHTML(net)}<br>Phone: ${escapeHTML(phone)}<br>${details}<br><br><b>Not paid and not delivered.</b> Live purchase processing is not connected yet.</div>`;
 }
-
-loading.textContent = 'Loading available data plans...';
-
-try {
-
-const {data, error} = await supabase.functions.invoke(
-EDGE_FUNCTION,
-{
-method:'GET'
-}
-);
-
-if(error) throw error;
-
-if(data?.status === false) {
-throw new Error(data.message || 'Unable to retrieve plans.');
-}
-
-// EXACT RESPONSE STRUCTURE FROM MELE DATA
-
-const plans = data?.data?.plans;
-
-if(!Array.isArray(plans)) {
-throw new Error('Invalid data plans response.');
-}
-
-const selected = plans.filter(plan => {
-
-const planNetwork = String(plan.network || '')
-.toUpperCase()
-.replace(/[\s_-]/g,'');
-
-const wanted = selectedNetwork
-.toUpperCase()
-.replace(/[\s_-]/g,'');
-
-return planNetwork === wanted;
-
-});
-
-if(selected.length === 0) {
-
-loading.textContent =
-'No plans available for this network.';
-
-return;
-
-}
-
-loading.textContent =
-selected.length + ' data plans available.';
-
-selected.forEach(plan => {
-
-const sellingPrice = getSellingPrice(plan);
-
-const button = document.createElement('button');
-
-button.className = 'bundle';
-
-button.innerHTML = `
-<b>${escapeHTML(plan.plan_name || plan.data_size)}</b>
-
-<small>
-${escapeHTML(plan.validity || '')}
-</small>
-
-<small>
-₦${sellingPrice.toLocaleString('en-NG')}
-</small>
-`;
-
-button.onclick = () => {
-
-selectedPlan = plan;
-
-document.querySelectorAll('.bundle')
-.forEach(item => item.classList.remove('selected'));
-
-button.classList.add('selected');
-
-};
-
-bundles.appendChild(button);
-
-});
-
-} catch(error) {
-
-console.error('DataPlug error:', error);
-
-loading.textContent =
-'Unable to load plans. Please try again.';
-
-toast(error.message || 'Connection failed.');
-
-}
-
-};
-
-// ORDER PREVIEW
-
-window.previewOrder = function() {
-
-const phone = document.getElementById('phone')
-.value.trim();
-
-const selectedNetwork = network.value;
-
-if(!selectedNetwork) {
-
-toast('Please choose a network.');
-return;
-
-}
-
-if(!/^0[789][01]\d{8}$/.test(phone)) {
-
-toast('Enter a valid 11-digit Nigerian phone number.');
-return;
-
-}
-
-let detail = '';
-
-let supplierPrice = 0;
-let sellingPrice = 0;
-let profit = 0;
-
-if(mode === 'data') {
-
-if(!selectedPlan) {
-
-toast('Please choose a data plan.');
-return;
-
-}
-
-supplierPrice = Number(selectedPlan.price);
-
-sellingPrice = getSellingPrice(selectedPlan);
-
-profit = PROFIT;
-
-detail = `
-Plan: ${escapeHTML(selectedPlan.plan_name)}
-<br>
-Validity: ${escapeHTML(selectedPlan.validity)}
-<br>
-Supplier price: ₦${supplierPrice.toLocaleString('en-NG')}
-<br>
-Your price: ₦${sellingPrice.toLocaleString('en-NG')}
-<br>
-Your profit: ₦${profit}
-`;
-
-} else {
-
-const amount = Number(
-document.getElementById('amount').value
-);
-
-if(!Number.isFinite(amount) || amount < 50) {
-
-toast('Enter an airtime amount of at least ₦50.');
-return;
-
-}
-
-detail = `
-Airtime amount: ₦${amount.toLocaleString('en-NG')}
-<br>
-Payment and delivery are not activated.
-`;
-
-}
-
-document.getElementById('result').innerHTML = `
-
-<div class="status">
-
-<b>DataPlug Order Preview</b>
-
-<br><br>
-
-Network: ${escapeHTML(selectedNetwork)}
-
-<br>
-
-Phone: ${escapeHTML(phone)}
-
-<br><br>
-
-${detail}
-
-<br><br>
-
-<b>This is only an order preview.</b>
-
-<br>
-
-No payment has been collected and no data has been delivered.
-
-</div>
-
-`;
-
-};
-
-</script></body>
+function loadHistoryPlaceholder(){$('historyList').textContent='No completed purchases are available yet.'}
+function sendSupport(){if(!$('supportSubject').value.trim()||!$('supportMessage').value.trim()){toast('Enter a subject and message.');return}toast('Support backend is not connected yet. Your message has not been sent.')}
+supabase.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0)});
+refreshSession();
+</script>
+</body>
   </html>
+  
